@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" id="themeColor" content="#11213b">
+  <meta name="description" content="هم‌درس؛ یک فضای آرام برای تمرکز، مطالعه و پیشرفت کنار دوستانت.">
+  <title>هم‌درس — با هم، متمرکزتر</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%233c64f5'/%3E%3Cpath d='M10 12v15h7V12m6 0v15h7V12M17 20h6' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-logo" viewBox="0 0 32 32"><path d="M5 6v20h8V6M19 6v20h8V6M13 17h6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h17M8 15v-3m5 3V7m5 8v-5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 5-4 6-4 10-2-1-2-3-2-3s-3 3-3 6a9 9 0 0 0 18 0c0-5-4-9-6-10 1 3 0 5-1 6 0-4-2-9-2-9Z"/><path d="M12 13c0 3-3 3-3 5a3 3 0 0 0 6 0c0-2-2-4-3-5Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Zm0 2H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m6-13 5 5-5 5m-7-5h12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="15.5" cy="8" r=".8"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="m3 19 6-14 6 14M5 14h8m3-3h6m-3 0v8m-2 0h4"/></symbol>
+    <symbol id="i-digits" viewBox="0 0 24 24"><path d="m5 7 3-2v14m-3 0h6m3-11a3 3 0 1 1 5 2l-5 9h7"/></symbol>
+    <symbol id="i-resize" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></symbol>
+  </defs></svg>
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" aria-label="هم‌درس، خانه"><span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span><span>هم‌درس</span></a>
+      <div class="header-actions">
+        <span class="connection" id="connectionStatus" role="status"><span class="status-dot"></span><span id="connectionText">در حال اتصال</span></span>
+        <button class="header-login" id="headerLogin" data-auth-open>ورود / ساخت حساب <svg class="icon"><use href="#i-arrow"/></svg></button>
+        <div class="account" id="accountMenu" hidden><span class="avatar avatar-header" id="headerAvatar"></span><div class="account-text"><strong id="headerName"></strong><span id="headerUsername" dir="ltr"></span></div><button class="icon-button logout-button" id="logoutButton" aria-label="خروج از حساب" title="خروج از حساب"><svg class="icon"><use href="#i-logout"/></svg></button></div>
+        <details class="appearance-menu"><summary aria-label="تنظیمات ظاهر" title="تنظیمات ظاهر"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></summary><div class="appearance-panel"><span>تم برنامه</span><div class="theme-switcher" role="group" aria-label="تم برنامه">
+          <button type="button" class="theme-choice theme-blue" data-theme-choice="blue" aria-label="تم آبی" title="آبی" aria-pressed="true"><span></span></button>
+          <button type="button" class="theme-choice theme-purple" data-theme-choice="purple" aria-label="تم بنفش" title="بنفش" aria-pressed="false"><span></span></button>
+          <button type="button" class="theme-choice theme-red" data-theme-choice="red" aria-label="تم قرمز" title="قرمز" aria-pressed="false"><span></span></button>
+          <button type="button" class="theme-choice theme-dark" data-theme-choice="dark" aria-label="تم دارک" title="دارک" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        </div></div></details>
+      </div>
+    </div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="ناوبری"><a href="#main" class="rail-link selected" aria-label="پیشخوان" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg><span>پیشخوان</span></a><a href="#timerView" class="rail-link" aria-label="تایمر"><svg class="icon"><use href="#i-clock"/></svg><span>تایمر</span></a><a href="#groupView" class="rail-link" aria-label="گروه و گزارش"><svg class="icon"><use href="#i-users"/></svg><span>گروه و گزارش</span></a></aside>
+    <main id="main" class="dashboard" tabindex="-1">
+      <section class="page-heading" id="pageHeading"><div class="dashboard-title"><h1 id="greeting" tabindex="-1">پیشخوان</h1><div class="dashboard-streaks" role="group" aria-label="استریک‌های مطالعه">
+        <a class="streak-indicator inactive" id="personalStreakIndicator" href="#groupView" aria-label="استریک شخصی؛ برای دیدن استریک وارد شو" aria-describedby="personalStreakTooltip"><svg class="icon" aria-hidden="true"><use href="#i-fire"/></svg><span id="personalStreakCount" aria-hidden="true">—</span><span class="streak-tooltip" id="personalStreakTooltip" role="tooltip">استریک شخصی؛ برای دیدن استریک وارد شو.</span></a>
+        <a class="streak-indicator inactive" id="groupStreakIndicator" href="#groupView" aria-label="استریک گروهی؛ برای دیدن استریک وارد شو" aria-describedby="groupStreakTooltip"><svg class="icon" aria-hidden="true"><use href="#i-fire"/></svg><span id="groupStreakCount" aria-hidden="true">—</span><span class="streak-tooltip" id="groupStreakTooltip" role="tooltip">استریک گروهی؛ برای دیدن استریک وارد شو.</span></a>
+      </div></div><div class="date-chip"><svg class="icon"><use href="#i-calendar"/></svg><span id="todayDate">امروز</span></div></section>
+      <div id="errorBanner" class="error-banner" role="alert" hidden><svg class="icon"><use href="#i-info"/></svg><span id="errorMessage"></span><button id="retryButton" class="text-button">تلاش دوباره</button></div>
+      <div id="dashboardView">
+      <section class="overview-grid" aria-label="تایمر و آمار شخصی">
+        <article class="focus-card" id="focusCard">
+          <div class="focus-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="focus-top"><span class="timer-state" id="timerState"><span class="status-dot"></span><span id="timerStateText">آماده‌ی شروع</span></span></div>
+          <div class="timer-area"><div id="timer" class="timer" dir="ltr" role="timer" aria-label="زمان مطالعه">۰۰:۰۰:۰۰</div><p class="timer-message" id="timerMessage" role="status" hidden></p></div>
+          <button class="study-button" id="studyButton" disabled><svg class="icon" id="studyIcon"><use href="#i-play"/></svg><span id="studyButtonText">شروع مطالعه</span></button>
+        </article>
+        <article class="card personal-card" aria-labelledby="personalTodayTitle"><div class="personal-feature"><div class="personal-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></div><div><h2 id="personalTodayTitle" class="stat-label">مطالعهٔ امروز</h2><div id="personalToday" class="personal-number">—</div></div></div></article>
+      </section>
+      </div>
+      <section id="groupView" aria-labelledby="groupViewTitle" hidden>
+        <div class="timer-view-heading"><div><h2 id="groupViewTitle" tabindex="-1">گروه و گزارش مطالعه</h2><p>هم‌گروهی‌ها، مسیر پیشرفت و قدم‌هایی که با هم برداشتید.</p></div></div>
+        <section class="streak-grid" aria-label="استریک مطالعه">
+          <article class="card streak-card" aria-labelledby="personalStreakTitle">
+            <div class="section-top"><h2 id="personalStreakTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> استریک شخصی</h2><span class="streak-badge" id="personalStreakBadge">هدف خودت، مسیر خودت</span></div>
+            <div class="streak-score"><strong id="personalStreakCurrent">—</strong><span>روز متوالی</span><small id="personalStreakBest">بهترین رکورد: —</small></div>
+            <p class="streak-goal" id="personalStreakGoal">هدفت را برای شروع استریک تعیین کن.</p>
+            <progress id="personalStreakProgress" max="1" value="0" aria-label="پیشرفت امروز استریک شخصی"></progress>
+            <p class="streak-status" id="personalStreakStatus" role="status">با رسیدن به هدف روزانه، یک روز به استریکت اضافه می‌شود.</p>
+            <form id="personalStreakForm" class="streak-form" aria-label="تنظیم هدف استریک شخصی">
+              <fieldset id="personalStreakFields" disabled><legend class="sr-only">هدف روزانهٔ شخصی</legend><label for="personalStreakMinutes">هدف روزانه <span>دقیقه</span></label><div class="streak-input-row"><input id="personalStreakMinutes" name="minutes" type="number" min="1" max="1440" step="1" value="120" inputmode="numeric" required aria-describedby="streakRules"><button id="personalStreakSave" type="submit" class="clock-fullscreen-button">ذخیرهٔ هدف</button></div></fieldset>
+              <p id="personalStreakError" class="form-error" role="alert" hidden></p>
+            </form>
+          </article>
+          <article class="card streak-card" aria-labelledby="groupStreakTitle">
+            <div class="section-top"><h2 id="groupStreakTitle"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg> استریک گروهی</h2><span class="streak-badge" id="groupStreakBadge">همه با هم</span></div>
+            <div class="streak-score"><strong id="groupStreakCurrent">—</strong><span>روز متوالی</span><small id="groupStreakBest">بهترین رکورد: —</small></div>
+            <p class="streak-goal" id="groupStreakGoal">سرگروه هدف روزانهٔ اعضا را تعیین می‌کند.</p>
+            <progress id="groupStreakProgress" max="1" value="0" aria-label="اعضای رسیده به هدف استریک گروه"></progress>
+            <p class="streak-status" id="groupStreakStatus" role="status">هر عضو باید جداگانه به هدف گروه برسد.</p>
+            <p class="streak-owner" id="groupStreakOwner">تنظیم هدف گروه با سرگروه است.</p>
+            <form id="groupStreakForm" class="streak-form" aria-label="تنظیم هدف استریک گروه" hidden>
+              <fieldset id="groupStreakFields" disabled><legend class="sr-only">هدف روزانهٔ هر عضو گروه</legend><label for="groupStreakMinutes">هدف هر عضو <span>دقیقه در روز</span></label><div class="streak-input-row"><input id="groupStreakMinutes" name="minutes" type="number" min="1" max="1440" step="1" value="60" inputmode="numeric" required aria-describedby="streakRules"><button id="groupStreakSave" type="submit" class="clock-fullscreen-button">ذخیرهٔ هدف گروه</button></div></fieldset>
+              <p id="groupStreakError" class="form-error" role="alert" hidden></p>
+            </form>
+          </article>
+        </section>
+        <p class="streak-rules" id="streakRules">اولین هدف از امروز و تغییر هدف از فردا اعمال می‌شود. هر روز تا نیمه‌شبِ زمان برنامه فرصت داری؛ یک روز نرسیدن به هدف، زنجیره را می‌شکند. اعضای جدید از فردای عضویت در استریک گروه حساب می‌شوند.</p>
+        <article class="card personal-report-card" aria-labelledby="personalReportTitle"><div class="section-top"><h2 id="personalReportTitle"><svg class="icon"><use href="#i-chart"/></svg> گزارش مطالعهٔ تو</h2><span class="section-aside">هر قدم، بخشی از مسیر</span></div><div class="personal-stats"><div><span class="stat-label">این هفته</span><strong id="personalWeek">—</strong></div><div><span class="stat-label">همه‌ی زمان‌ها</span><strong id="personalTotal">—</strong></div><div><span class="stat-label">نوبت مطالعه</span><strong id="personalSessions">—</strong></div></div></article>
+      <section class="group-heading"><div class="group-title-wrap"><span class="section-icon"><svg class="icon"><use href="#i-users"/></svg></span><div><div class="eyebrow compact">با هم بهتر پیش می‌رویم</div><h2 id="groupName">گروه مطالعه‌ی تو</h2></div></div><div class="period-tabs" role="tablist" aria-label="بازه‌ی آمار گروه"><button type="button" role="tab" id="period-today" aria-controls="groupPeriodPanel" aria-selected="true" data-period="today">امروز</button><button type="button" role="tab" id="period-week" aria-controls="groupPeriodPanel" aria-selected="false" tabindex="-1" data-period="week">این هفته</button><button type="button" role="tab" id="period-total" aria-controls="groupPeriodPanel" aria-selected="false" tabindex="-1" data-period="total">همه‌ی زمان‌ها</button></div></section>
+      <div id="groupPeriodPanel" role="tabpanel" aria-labelledby="period-today"><section class="group-metrics" aria-label="آمار گروه"><article class="metric-card"><div class="metric-icon blue"><svg class="icon"><use href="#i-clock"/></svg></div><div><span class="stat-label" id="groupTotalLabel">مطالعه‌ی گروه امروز</span><strong id="groupTotal">—</strong></div><span class="metric-caption">زمانِ باارزش، کنار هم</span></article><article class="metric-card"><div class="metric-icon mint"><svg class="icon"><use href="#i-book"/></svg></div><div><span class="stat-label">همین حالا در حال مطالعه</span><strong id="activeCount">—</strong></div><span class="live-pill"><span class="status-dot"></span> زنده</span></article><article class="metric-card"><div class="metric-icon lavender"><svg class="icon"><use href="#i-users"/></svg></div><div><span class="stat-label">هم‌مسیرهای تو</span><strong id="memberCount">—</strong></div><span class="metric-caption" id="memberCaption">جای دوستانت اینجاست</span></article></section></div>
+      <section class="details-grid">
+        <article class="card members-card" id="membersSection"><div class="section-top"><h2>هم‌گروهی‌ها <span class="count-badge" id="membersBadge">—</span></h2><span class="section-aside" id="membersPeriod">مطالعه‌ی امروز</span></div><p class="card-description">از دور هم، کنار هم هستیم.</p><div id="membersList" class="members-list"><div class="empty-state"><span class="empty-icon"><svg class="icon"><use href="#i-users"/></svg></span><h3>تمرکز، با همراهی بهتره</h3><p>گروهت را بساز یا به جمع دوستانت بپیوند.</p><button class="text-button" data-auth-open>ساخت حساب <span aria-hidden="true">←</span></button></div></div><div class="invite-box"><span class="invite-symbol"><svg class="icon"><use href="#i-copy"/></svg></span><div class="invite-info"><strong>یک دوست را همراه کن</strong><span id="inviteHint">با کد دعوت، مسیرتان یکی می‌شود.</span></div><button id="copyInviteButton" class="invite-button" disabled><span>کپی دعوت</span><svg class="icon"><use href="#i-copy"/></svg></button></div></article>
+        <article class="card activity-card" id="activitySection"><div class="section-top"><div><h2>ریتم مطالعه‌ی گروه</h2><p class="card-description">هر روز، فرصتی برای کمی بهتر شدن.</p></div><span class="chart-period">۷ روز گذشته <svg class="icon"><use href="#i-calendar"/></svg></span></div><div class="chart-summary"><strong id="chartTotal">—</strong><span><span class="legend-dot"></span> مجموع مطالعه‌ی گروه</span></div><div class="chart" id="weeklyChart" role="img" aria-label="نمودار مطالعه‌ی هفت روز گذشته"><div class="chart-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="chart-bars" id="chartBars"></div><div class="chart-empty" id="chartEmpty"><svg class="icon"><use href="#i-chart"/></svg><span>اولین شروع، اولین ستون این نمودار.</span></div></div><p class="chart-footnote"><span class="status-dot"></span> زمان‌های در حال مطالعه هم محاسبه می‌شوند.</p></article>
+      </section>
+      <section class="bottom-grid"><article class="card ranking-card"><div class="section-top"><h2><svg class="icon trophy"><use href="#i-trophy"/></svg> پیشتازهای امروز</h2><span class="section-aside">انگیزه، نه رقابت</span></div><div id="rankingList" class="ranking-list"><div class="compact-empty">اولین قدم را بردار؛ این جای توست.</div></div></article><article class="card recent-card"><div class="section-top"><h2>آخرین قدم‌ها</h2><span class="section-aside">نوبت‌های تکمیل‌شده</span></div><div id="recentList" class="recent-list"><div class="compact-empty">مطالعه‌های تمام‌شده، اینجا ثبت می‌شوند.</div></div></article></section>
+      </section>
+      <section id="timerView" aria-labelledby="timerViewTitle" hidden>
+        <div class="timer-view-heading"><h2 id="timerViewTitle" tabindex="-1">تایمر</h2><button type="button" class="clock-fullscreen-button" id="timerStudyButton" disabled>شروع مطالعه</button></div>
+      <section class="card clock-card" aria-label="تنظیمات تایمر">
+        <div class="clock-options">
+          <div class="clock-controls">
+            <div class="clock-setting"><label for="clockFont"><span class="setting-icon font-icon"><svg class="icon" aria-hidden="true"><use href="#i-type"/></svg></span><span>فونت</span></label><select id="clockFont"><option value="vazir">وزیر</option><option value="minimal">وزیر نازک — مینیمال</option><option value="mono">مونواسپیس — منظم</option><option value="serif">سریف — کلاسیک</option></select></div>
+            <div class="clock-setting"><label for="clockDigits"><span class="setting-icon digits-icon"><svg class="icon" aria-hidden="true"><use href="#i-digits"/></svg></span><span>ارقام</span></label><select id="clockDigits"><option value="fa">فارسی — ۱۲:۳۴</option><option value="en">انگلیسی — 12:34</option></select></div>
+            <div class="clock-setting"><label for="clockSize"><span class="setting-icon size-icon"><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg></span><span>اندازه</span><output id="clockSizeValue" for="clockSize">۱۰۰٪</output></label><input id="clockSize" type="range" min="60" max="130" step="5" value="100"></div>
+            <div class="clock-setting"><label for="clockColor"><span class="setting-icon color-icon"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></span><span>رنگ</span></label><div class="clock-color-control" id="clockColorControl"><input id="clockColor" type="color" value="#e8edf5"><span aria-hidden="true"></span><output id="clockColorValue" for="clockColor" dir="ltr">#E8EDF5</output><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></div><div class="clock-swatches" role="group" aria-label="رنگ‌های آمادهٔ تایمر"><button type="button" data-clock-color="#e8edf5" style="--swatch-color:#e8edf5" aria-label="رنگ مهتابی" aria-pressed="true"></button><button type="button" data-clock-color="#c4b5fd" style="--swatch-color:#c4b5fd" aria-label="رنگ یاسی" aria-pressed="false"></button><button type="button" data-clock-color="#fda4af" style="--swatch-color:#fda4af" aria-label="رنگ گلبهی" aria-pressed="false"></button><button type="button" data-clock-color="#99f6e4" style="--swatch-color:#99f6e4" aria-label="رنگ نعنایی" aria-pressed="false"></button><button type="button" data-clock-color="#fde68a" style="--swatch-color:#fde68a" aria-label="رنگ طلایی" aria-pressed="false"></button></div></div>
+          </div>
+          <label class="clock-seconds"><input id="clockSeconds" type="checkbox" checked> نمایش ثانیه‌ها</label>
+          <div class="clock-entry"><button type="button" class="clock-fullscreen-button" id="clockFullscreenButton" aria-describedby="clockExitHint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg> تایمر تمام‌صفحه</button><button type="button" class="clock-fullscreen-button clock-floating-button" id="clockFloatingButton" aria-describedby="clockFloatingHint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg><span id="clockFloatingLabel">پنجرهٔ شناور</span></button></div>
+          <p class="sr-only" id="clockExitHint">خروج با Esc یا بازگشت دستگاه</p>
+          <p class="sr-only" id="clockFloatingHint">شناور روی پنجره‌های دیگر؛ این تب را باز نگه دار.</p>
+          <p class="clock-error" id="clockError" role="alert" hidden></p>
+        </div>
+        <div class="clock-preview" id="clockPreviewPanel"><span id="clockPreview" dir="ltr" aria-label="پیش‌نمایش زمان مطالعه" aria-live="off">۰۰:۰۰:۰۰</span></div>
+      </section>
+      </section>
+    </main>
+  </div>
+  <dialog id="authDialog" class="auth-dialog" aria-labelledby="authTitle" aria-describedby="authDescription"><div class="auth-shell"><div class="auth-art" aria-hidden="true"><span class="auth-art-brand"><svg class="icon"><use href="#i-logo"/></svg> هم‌درس</span><div class="art-orbits"><div class="art-book"><svg class="icon"><use href="#i-book"/></svg></div><span class="art-star one">✦</span><span class="art-star two">✦</span></div><h2>شروع‌های کوچک.<br>پیشرفت‌های واقعی.</h2><p>جای تو و دوستانت،<br>برای روزهای متمرکزتر.</p><span class="auth-art-bottom">با هم، متمرکزتر.</span></div><div class="auth-content"><button class="icon-button auth-close" id="authClose" aria-label="بستن پنجره"><svg class="icon"><use href="#i-close"/></svg></button><div class="auth-mode-tabs" role="tablist" aria-label="حساب کاربری"><button type="button" role="tab" id="registerTab" aria-selected="true" aria-controls="authForm" data-auth-mode="register">ساخت حساب</button><button type="button" role="tab" id="loginTab" aria-selected="false" aria-controls="authForm" data-auth-mode="login" tabindex="-1">ورود</button></div><h2 id="authTitle">به جمعِ متمرکزها خوش اومدی</h2><p id="authDescription">یک حساب بساز؛ ادامه‌ی مسیر را با هم می‌رویم.</p><form id="authForm" aria-labelledby="registerTab"><div class="form-field" id="nameField"><label for="displayName">چی صدات کنیم؟ <span class="optional">اختیاری</span></label><input id="displayName" name="name" autocomplete="nickname" maxlength="40" placeholder="نام تو"></div><div class="form-field"><label for="username">نام کاربری</label><input id="username" name="username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+" title="۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط" placeholder="your_username"><span class="field-hint" id="usernameHint">۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط</span></div><div class="form-field"><label for="password">رمز عبور</label><div class="password-wrap"><input id="password" name="password" type="password" dir="ltr" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="حداقل ۸ کاراکتر"><button type="button" class="icon-button password-toggle" id="passwordToggle" aria-label="نمایش رمز عبور" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button></div></div><fieldset id="groupFields"><legend>با کدوم جمع شروع می‌کنی؟</legend><div class="group-switch"><button type="button" id="createGroupSwitch" aria-pressed="true">یک گروه می‌سازم</button><button type="button" id="joinGroupSwitch" aria-pressed="false">کد دعوت دارم</button></div><div class="form-field" id="groupNameField"><label class="sr-only" for="groupNameInput">نام گروه</label><input id="groupNameInput" name="groupName" maxlength="60" placeholder="نام گروه؛ مثلاً هم‌مسیرها" required></div><div class="form-field" id="inviteCodeField" hidden><label class="sr-only" for="inviteCodeInput">کد دعوت</label><input id="inviteCodeInput" name="inviteCode" dir="ltr" autocomplete="off" maxlength="64" placeholder="کد دعوت گروه" disabled></div></fieldset><p id="authError" class="form-error" role="alert" hidden></p><button type="submit" class="auth-submit" id="authSubmit"><span id="authSubmitText">بزن بریم، شروع کنیم</span><svg class="icon"><use href="#i-arrow"/></svg></button><p class="auth-privacy"><svg class="icon"><use href="#i-lock"/></svg> یک فضای خصوصی؛ فقط برای گروه شما.</p></form></div></div></dialog>
+  <div id="clockScreen" class="clock-screen" tabindex="-1" aria-label="تایمر مطالعه؛ خروج با Esc" hidden><span id="studyCountdown" class="study-countdown" dir="ltr" role="status" aria-label="شمارش معکوس شروع مطالعه" aria-live="assertive" aria-atomic="true" hidden>۳</span><time id="fullscreenClock" dir="ltr" role="timer" aria-label="زمان این نوبت مطالعه" aria-live="off">۰۰:۰۰:۰۰</time></div>
+  <template id="floatingClockTemplate">
+    <div class="floating-shell" id="floatingPanel">
+      <header class="floating-header"><span>هم‌درس</span><span id="floatingStatus" role="status">آماده‌ی شروع</span></header>
+      <time id="floatingClock" class="floating-clock" dir="ltr" role="timer" aria-label="زمان این نوبت مطالعه" aria-live="off">۰۰:۰۰:۰۰</time>
+      <p id="floatingConnection" class="floating-connection" role="status"></p>
+      <p id="floatingError" class="clock-error" role="alert" hidden></p>
+      <div class="floating-actions"><button type="button" class="clock-fullscreen-button" id="floatingStudyButton">شروع مطالعه</button><button type="button" class="floating-return" id="floatingReturnButton">بازگشت به برنامه</button></div>
+    </div>
+  </template>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden><svg class="icon"><use href="#i-check"/></svg><span id="toastText"></span></div>
+</body>
+</html>
