@@ -407,8 +407,8 @@ function renderStreaks() {
     $(prefix + 'Progress').max = max;
     $(prefix + 'Progress').value = Math.min(value, max);
     $(prefix + 'Status').textContent = !streak?.enabled ? kind === 'group' ? 'هر عضو باید جداگانه به هدف گروه برسد.' : 'با رسیدن به هدف روزانه، یک روز به استریکت اضافه می‌شود.' : kind === 'group' ? `${faNumber.format(streak.completedMembers)} از ${faNumber.format(streak.totalMembers)} عضو به هدف امروز رسیده‌اند.` : `${durationText(streak.todaySeconds)} از ${durationText(streak.goalMinutes * 60)} هدف امروز${streak.todayComplete ? '؛ آفرین، امروز هم ادامه دادی.' : ''}`;
-    if (!form.dirty && !form.busy) $(prefix + 'Minutes').value = streak?.pendingGoalMinutes ?? streak?.goalMinutes ?? (kind === 'personal' ? 120 : 60);
     if (!state.user) { form.dirty = false; $(prefix + 'Error').hidden = true; }
+    if (!state.user || (!form.dirty && !form.busy)) $(prefix + 'Minutes').value = streak?.pendingGoalMinutes ?? streak?.goalMinutes ?? (kind === 'personal' ? 120 : 60);
   }
 }
 async function saveStreakGoal(event, kind) {

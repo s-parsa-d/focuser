@@ -252,6 +252,8 @@ test('streak polling preserves a draft goal and guest reset hides private progre
   assert.equal(page.node('personalStreakCurrent').textContent, '—');
   assert.equal(page.node('personalStreakFields').disabled, true);
   assert.equal(page.node('groupStreakForm').hidden, true);
+  assert.equal(Number(page.node('personalStreakMinutes').value), 120);
+  assert.equal(page.run('streakState.personal.dirty'), false);
 });
 
 test('saving a personal goal uses the authenticated endpoint and clears its draft', async () => {

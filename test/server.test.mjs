@@ -373,6 +373,10 @@ test('database survives a server restart including active study and authenticati
   const first = await fixture(t, { dbPath });
   const c = first.client();
   await c.register('student');
+  await c.request('/api/streak/personal', { minutes: 1 });
+  await c.request('/api/streak/group', { minutes: 1 });
+  await c.request('/api/streak/personal', { minutes: 120 });
+  await c.request('/api/streak/group', { minutes: 60 });
   await c.request('/api/study/start', {});
   const cookie = c.cookie;
   await first.app.close();
@@ -382,4 +386,12 @@ test('database survives a server restart including active study and authenticati
   assert.equal(board.status, 200);
   assert.equal(board.data.members[0].studying, true);
   assert.equal(board.data.personal.totalSeconds, 60);
+  assert.equal(board.data.group.ownerId, board.data.user.id);
+  for (const [kind, pending] of [['personal', 120], ['group', 60]]) {
+    const streak = board.data.streaks[kind];
+    assert.equal(streak.goalMinutes, 1);
+    assert.equal(streak.pendingGoalMinutes, pending);
+    assert.equal(streak.current, 1);
+    assert.equal(streak.todayComplete, true);
+  }
 });
