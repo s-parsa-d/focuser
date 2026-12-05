@@ -4,11 +4,19 @@
   "private": true,
   "type": "module",
   "description": "یک جای آرام برای باهم درس خواندن",
-  "engines": { "node": ">=24.2.0" },
+  "engines": {
+    "node": ">=24.2.0"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
     "dev": "node --env-file-if-exists=.env --watch server.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "node --check server.mjs && node --check public/app.js"
+    "test:unit": "node --test test/clock.test.mjs",
+    "test:docker": "docker compose -f compose.test.yaml up --build --abort-on-container-exit --exit-code-from tests",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "check": "node --check server.mjs && node --check lib/database.mjs && node --check scripts/migrate.mjs && node --check public/app.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
