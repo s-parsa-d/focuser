@@ -1,11 +1,12 @@
 import { createServer } from 'node:http';
-import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { isIP } from 'node:net';
-import { mkdirSync, statSync, createReadStream } from 'node:fs';
+import { statSync, createReadStream } from 'node:fs';
 import { dirname, resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createPool } from './lib/database.mjs';
+import { migrate } from './scripts/migrate.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const derive = promisify(scrypt);
@@ -91,68 +92,18 @@ function calendar(timeZone) {
   };
 }
 
-export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.now, timeZone = 'Asia/Tehran', secureCookies = false, trustProxy = false } = {}) {
+export function createApp({ pool = createPool(), now = Date.now, timeZone = 'Asia/Tehran', secureCookies = false, trustProxy = false } = {}) {
   const dates = calendar(timeZone);
-  if (dbPath !== ':memory:') mkdirSync(dirname(resolve(dbPath)), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(dbPath);
-  db.exec(`
-    PRAGMA journal_mode=WAL;
-    PRAGMA foreign_keys=ON;
-    PRAGMA busy_timeout=5000;
-    CREATE TABLE IF NOT EXISTS groups (
-      id INTEGER PRIMARY KEY,
-      name TEXT NOT NULL,
-      invite_code TEXT NOT NULL UNIQUE,
-      created_at INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY,
-      username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-      name TEXT NOT NULL,
-      password_hash TEXT NOT NULL,
-      group_id INTEGER NOT NULL REFERENCES groups(id),
-      created_at INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS auth_sessions (
-      token_hash TEXT PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      expires_at INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS study_sessions (
-      id INTEGER PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      started_at INTEGER NOT NULL,
-      ended_at INTEGER,
-      CHECK (ended_at IS NULL OR ended_at >= started_at)
-    );
-    CREATE UNIQUE INDEX IF NOT EXISTS one_active_study ON study_sessions(user_id) WHERE ended_at IS NULL;
-    CREATE INDEX IF NOT EXISTS study_user_time ON study_sessions(user_id,started_at);
-    CREATE INDEX IF NOT EXISTS users_group ON users(group_id);
-    CREATE INDEX IF NOT EXISTS auth_expiration ON auth_sessions(expires_at);
-  `);
-  if (!db.prepare('PRAGMA table_info(groups)').all().some(column => column.name === 'owner_id')) {
-    db.exec('ALTER TABLE groups ADD COLUMN owner_id INTEGER REFERENCES users(id)');
-  }
-  db.exec(`
-    UPDATE groups SET owner_id=(SELECT id FROM users WHERE group_id=groups.id ORDER BY created_at,id LIMIT 1) WHERE owner_id IS NULL;
-    CREATE TABLE IF NOT EXISTS personal_streak_goals (
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      effective_day INTEGER NOT NULL,
-      minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 1440),
-      PRIMARY KEY(user_id,effective_day)
-    );
-    CREATE TABLE IF NOT EXISTS group_streak_goals (
-      group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
-      effective_day INTEGER NOT NULL,
-      minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 1440),
-      member_limit INTEGER NOT NULL,
-      PRIMARY KEY(group_id,effective_day)
-    );
-  `);
   const dummyHash = `scrypt:${'0'.repeat(32)}:${'0'.repeat(128)}`;
   const limits = new Map();
   const publicRoot = resolve(root, 'public');
-  let closed = false;
+  let closing;
+  async function rows(sql, parameters = [], connection = pool) {
+    return (await connection.query(sql, parameters)).rows;
+  }
+  async function one(sql, parameters = [], connection = pool) {
+    return (await rows(sql, parameters, connection))[0];
+  }
 
   function json(res, status, value, headers = {}) {
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers });
@@ -165,21 +116,21 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
     const value = /(?:^|;\s*)hamdars_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
     return value ? digest(value) : null;
   }
-  function authenticate(req) {
+  async function authenticate(req) {
     const hash = token(req);
-    return hash ? db.prepare('SELECT u.* FROM auth_sessions a JOIN users u ON u.id=a.user_id WHERE a.token_hash=? AND a.expires_at>?').get(hash, now()) : undefined;
+    return hash ? one('SELECT u.* FROM auth_sessions a JOIN users u ON u.id=a.user_id WHERE a.token_hash=$1 AND a.expires_at>$2', [hash, now()]) : undefined;
   }
-  function setSession(res, userId) {
+  async function setSession(res, userId) {
     const value = randomBytes(32).toString('hex');
-    db.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').run(now());
-    db.prepare('INSERT INTO auth_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').run(digest(value), userId, now() + SESSION_LIFETIME);
+    await pool.query('DELETE FROM auth_sessions WHERE expires_at<=$1', [now()]);
+    await pool.query('INSERT INTO auth_sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)', [digest(value), userId, now() + SESSION_LIFETIME]);
     cookie(res, value, SESSION_LIFETIME / 1000);
   }
   function rateLimit(req, res) {
     const time = now();
     for (const [key, value] of limits) if (value.reset <= time) limits.delete(key);
     let key = req.socket.remoteAddress || 'unknown';
-    if (trustProxy && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(key)) {
+    if (trustProxy === true || (trustProxy === 'loopback' && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(key))) {
       const forwarded = req.headers['x-forwarded-for']?.split(',').at(-1)?.trim();
       if (forwarded && isIP(forwarded)) key = forwarded;
     }
@@ -191,13 +142,12 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
       throw new HttpError(429, 'تلاش‌های زیادی انجام شده؛ چند دقیقهٔ دیگر دوباره امتحان کن.');
     }
   }
-  function finishForgotten(time) {
-    db.prepare('UPDATE study_sessions SET ended_at=started_at+? WHERE ended_at IS NULL AND started_at<=?').run(DAY, time - DAY);
+  async function finishForgotten(time, groupId) {
+    await pool.query(`UPDATE study_sessions SET ended_at=started_at+$1
+      WHERE ended_at IS NULL AND started_at<=$2
+      AND user_id IN (SELECT id FROM users WHERE group_id=$3)`, [DAY, time - DAY, groupId]);
   }
-  function streak(kind, id, people, sessions, time) {
-    const table = kind === 'personal' ? 'personal_streak_goals' : 'group_streak_goals';
-    const column = kind === 'personal' ? 'user_id' : 'group_id';
-    const goals = db.prepare(`SELECT * FROM ${table} WHERE ${column}=? ORDER BY effective_day`).all(id);
+  function streak(kind, id, people, sessions, time, goals) {
     const today = dates.localDate(time);
     const active = goals.filter(goal => goal.effective_day <= today).at(-1);
     const result = { enabled: Boolean(active), goalMinutes: active?.minutes ?? null, pendingGoalMinutes: goals.find(goal => goal.effective_day > today)?.minutes ?? null, current: 0, best: 0, todayComplete: false, todaySeconds: 0, completedMembers: 0, totalMembers: 0 };
@@ -237,30 +187,51 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
     }
     return result;
   }
-  function saveStreakGoal(kind, user, minutes) {
+  async function saveStreakGoal(kind, user, minutes) {
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) throw new HttpError(400, 'هدف روزانه باید یک عدد صحیح بین ۱ تا ۱۴۴۰ دقیقه باشد.');
-    const group = db.prepare('SELECT owner_id FROM groups WHERE id=?').get(user.group_id);
-    if (kind === 'group' && group.owner_id !== user.id) throw new HttpError(403, 'فقط سرگروه می‌تواند هدف استریک گروه را تغییر دهد.');
-    const table = kind === 'personal' ? 'personal_streak_goals' : 'group_streak_goals';
-    const column = kind === 'personal' ? 'user_id' : 'group_id';
-    const id = kind === 'personal' ? user.id : user.group_id;
-    const today = dates.localDate(now());
-    const active = db.prepare(`SELECT minutes FROM ${table} WHERE ${column}=? AND effective_day<=? ORDER BY effective_day DESC LIMIT 1`).get(id, today);
-    const day = active && active.minutes !== minutes ? today + DAY : today;
-    if (active?.minutes === minutes) db.prepare(`DELETE FROM ${table} WHERE ${column}=? AND effective_day>?`).run(id, today);
-    else if (kind === 'group') {
-      const memberLimit = db.prepare('SELECT MAX(id) AS id FROM users WHERE group_id=?').get(user.group_id).id;
-      db.prepare(`INSERT INTO ${table}(${column},effective_day,minutes,member_limit) VALUES(?,?,?,?) ON CONFLICT(${column},effective_day) DO UPDATE SET minutes=excluded.minutes`).run(id, day, minutes, memberLimit);
-    } else db.prepare(`INSERT INTO ${table}(${column},effective_day,minutes) VALUES(?,?,?) ON CONFLICT(${column},effective_day) DO UPDATE SET minutes=excluded.minutes`).run(id, day, minutes);
-    return { ok: true, effectiveDate: new Date(day).toISOString().slice(0, 10) };
+    const connection = await pool.connect();
+    try {
+      await connection.query('BEGIN');
+      if (kind === 'group') {
+        const group = await one('SELECT owner_id FROM groups WHERE id=$1 FOR UPDATE', [user.group_id], connection);
+        if (group.owner_id !== user.id) throw new HttpError(403, 'فقط سرگروه می‌تواند هدف استریک گروه را تغییر دهد.');
+      } else await connection.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [user.id]);
+      const table = kind === 'personal' ? 'personal_streak_goals' : 'group_streak_goals';
+      const column = kind === 'personal' ? 'user_id' : 'group_id';
+      const id = kind === 'personal' ? user.id : user.group_id;
+      const today = dates.localDate(now());
+      const active = await one(`SELECT minutes FROM ${table} WHERE ${column}=$1 AND effective_day<=$2 ORDER BY effective_day DESC LIMIT 1`, [id, today], connection);
+      const day = active && active.minutes !== minutes ? today + DAY : today;
+      if (active?.minutes === minutes) await connection.query(`DELETE FROM ${table} WHERE ${column}=$1 AND effective_day>$2`, [id, today]);
+      else if (kind === 'group') {
+        const { id: memberLimit } = await one('SELECT MAX(id) AS id FROM users WHERE group_id=$1', [user.group_id], connection);
+        await connection.query(`INSERT INTO ${table}(${column},effective_day,minutes,member_limit) VALUES($1,$2,$3,$4) ON CONFLICT(${column},effective_day) DO UPDATE SET minutes=excluded.minutes`, [id, day, minutes, memberLimit]);
+      } else await connection.query(`INSERT INTO ${table}(${column},effective_day,minutes) VALUES($1,$2,$3) ON CONFLICT(${column},effective_day) DO UPDATE SET minutes=excluded.minutes`, [id, day, minutes]);
+      await connection.query('COMMIT');
+      return { ok: true, effectiveDate: new Date(day).toISOString().slice(0, 10) };
+    } catch (error) {
+      await connection.query('ROLLBACK');
+      throw error;
+    } finally { connection.release(); }
   }
-  function dashboard(user) {
+  async function dashboard(user) {
     const time = now();
-    finishForgotten(time);
+    await finishForgotten(time, user.group_id);
     const windows = dates.windows(time);
-    const group = db.prepare('SELECT id,name,invite_code AS inviteCode,owner_id AS ownerId FROM groups WHERE id=?').get(user.group_id);
-    const people = db.prepare('SELECT id,username,name,created_at AS createdAt FROM users WHERE group_id=? ORDER BY created_at,id').all(user.group_id);
-    const sessions = db.prepare('SELECT s.*,u.name FROM study_sessions s JOIN users u ON u.id=s.user_id WHERE u.group_id=? ORDER BY s.started_at DESC,s.id DESC').all(user.group_id);
+    const connection = await pool.connect();
+    let group, people, sessions, personalGoals, groupGoals;
+    try {
+      await connection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      group = await one('SELECT id,name,invite_code AS "inviteCode",owner_id AS "ownerId" FROM groups WHERE id=$1', [user.group_id], connection);
+      people = await rows('SELECT id,username,name,created_at AS "createdAt" FROM users WHERE group_id=$1 ORDER BY created_at,id', [user.group_id], connection);
+      sessions = await rows('SELECT s.*,u.name FROM study_sessions s JOIN users u ON u.id=s.user_id WHERE u.group_id=$1 ORDER BY s.started_at DESC,s.id DESC', [user.group_id], connection);
+      personalGoals = await rows('SELECT * FROM personal_streak_goals WHERE user_id=$1 ORDER BY effective_day', [user.id], connection);
+      groupGoals = await rows('SELECT * FROM group_streak_goals WHERE group_id=$1 ORDER BY effective_day', [user.group_id], connection);
+      await connection.query('COMMIT');
+    } catch (error) {
+      await connection.query('ROLLBACK');
+      throw error;
+    } finally { connection.release(); }
     const totals = new Map(people.map(p => [p.id, { ...p, studying: false, startedAt: null, todaySeconds: 0, weekSeconds: 0, totalSeconds: 0 }]));
     const daily = windows.days.map(({ date, label }) => ({ date, label, seconds: 0 }));
     const recent = [];
@@ -280,7 +251,7 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
     const members = [...totals.values()];
     const me = totals.get(user.id);
     const stats = members.reduce((sum, m) => ({ todaySeconds: sum.todaySeconds + m.todaySeconds, weekSeconds: sum.weekSeconds + m.weekSeconds, totalSeconds: sum.totalSeconds + m.totalSeconds, activeCount: sum.activeCount + Number(m.studying) }), { todaySeconds: 0, weekSeconds: 0, totalSeconds: 0, activeCount: 0 });
-    const streaks = { personal: streak('personal', user.id, people, sessions, time), group: streak('group', user.group_id, people, sessions, time) };
+    const streaks = { personal: streak('personal', user.id, people, sessions, time, personalGoals), group: streak('group', user.group_id, people, sessions, time, groupGoals) };
     return { now: time, timeZone, user: publicUser(user), group, members, stats, personal: { todaySeconds: me.todaySeconds, weekSeconds: me.weekSeconds, totalSeconds: me.totalSeconds, sessionCount }, daily, recent, streaks };
   }
 
@@ -307,7 +278,11 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
         else { const stream = createReadStream(file); stream.on('error', () => res.destroy()); stream.pipe(res); }
         return;
       }
-      if (req.method === 'GET' && path === '/api/health') return json(res, 200, { ok: true });
+      if (req.method === 'GET' && path === '/api/health') {
+        try { await pool.query('SELECT 1'); }
+        catch { return json(res, 503, { ok: false }); }
+        return json(res, 200, { ok: true });
+      }
       if (!['GET', 'POST'].includes(req.method)) throw new HttpError(405, 'این روش پشتیبانی نمی‌شود.');
       if (req.method === 'POST') {
         if (req.headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'این درخواست مجاز نیست.');
@@ -317,7 +292,7 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
           if (!['http:', 'https:'].includes(origin.protocol) || origin.host !== req.headers.host) throw new HttpError(403, 'این درخواست مجاز نیست.');
         }
       }
-      const user = authenticate(req);
+      const user = await authenticate(req);
       if (req.method === 'GET' && path === '/api/me') return json(res, 200, { user: user ? publicUser(user) : null });
       if (req.method === 'POST' && (path === '/api/register' || path === '/api/login')) {
         rateLimit(req, res);
@@ -326,60 +301,60 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
         if (!/^[a-z0-9_]{3,24}$/.test(username)) throw new HttpError(400, 'آیدی باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.');
         if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) throw new HttpError(400, 'رمز عبور باید ۸ تا ۱۲۸ نویسه باشد.');
         if (path === '/api/login') {
-          const found = db.prepare('SELECT * FROM users WHERE username=?').get(username);
+          const found = await one('SELECT * FROM users WHERE username=$1', [username]);
           const valid = await passwordMatches(body.password, found?.password_hash || dummyHash);
           if (!found || !valid) throw new HttpError(401, 'آیدی یا رمز عبور درست نیست.');
-          setSession(res, found.id);
+          await setSession(res, found.id);
           return json(res, 200, { user: publicUser(found) });
         }
         const name = text(body.name, username, 40, 'نام نمایشی');
         const groupName = text(body.groupName, 'گروه هم‌درس', 60, 'نام گروه');
         const inviteCode = body.inviteCode === undefined ? '' : text(body.inviteCode, '', 12, 'کد دعوت').toUpperCase();
         if (inviteCode && !/^[A-Z0-9]{8}$/.test(inviteCode)) throw new HttpError(400, 'کد دعوت باید ۸ حرف یا عدد باشد.');
-        if (db.prepare('SELECT id FROM users WHERE username=?').get(username)) throw new HttpError(409, 'این آیدی قبلاً انتخاب شده است.');
-        const existingGroup = inviteCode ? db.prepare('SELECT id FROM groups WHERE invite_code=?').get(inviteCode) : null;
-        if (inviteCode && !existingGroup) throw new HttpError(404, 'گروهی با این کد دعوت پیدا نشد.');
+        if (await one('SELECT id FROM users WHERE username=$1', [username])) throw new HttpError(409, 'این آیدی قبلاً انتخاب شده است.');
         const passwordHash = await hashPassword(body.password);
-        let userId;
-        db.exec('BEGIN IMMEDIATE');
+        let created;
+        const connection = await pool.connect();
         try {
-          const groupId = existingGroup?.id ?? Number(db.prepare('INSERT INTO groups(name,invite_code,created_at) VALUES(?,?,?)').run(groupName, randomBytes(4).toString('hex').toUpperCase(), now()).lastInsertRowid);
-          userId = Number(db.prepare('INSERT INTO users(username,name,password_hash,group_id,created_at) VALUES(?,?,?,?,?)').run(username, name, passwordHash, groupId, now()).lastInsertRowid);
-          if (!existingGroup) db.prepare('UPDATE groups SET owner_id=? WHERE id=?').run(userId, groupId);
-          db.exec('COMMIT');
+          await connection.query('BEGIN');
+          const existingGroup = inviteCode ? await one('SELECT id FROM groups WHERE invite_code=$1 FOR UPDATE', [inviteCode], connection) : null;
+          if (inviteCode && !existingGroup) throw new HttpError(404, 'گروهی با این کد دعوت پیدا نشد.');
+          const { id: userId } = await one("SELECT nextval(pg_get_serial_sequence('users','id'))::integer AS id", [], connection);
+          const groupId = existingGroup?.id ?? (await one('INSERT INTO groups(name,invite_code,created_at,owner_id) VALUES($1,$2,$3,$4) RETURNING id', [groupName, randomBytes(4).toString('hex').toUpperCase(), now(), userId], connection)).id;
+          created = await one('INSERT INTO users(id,username,name,password_hash,group_id,created_at) VALUES($1,$2,$3,$4,$5,$6) RETURNING *', [userId, username, name, passwordHash, groupId, now()], connection);
+          await connection.query('COMMIT');
         } catch (error) {
-          db.exec('ROLLBACK');
-          if (error.code?.startsWith('ERR_SQLITE') && /UNIQUE constraint failed: users.username/.test(error.message)) throw new HttpError(409, 'این آیدی قبلاً انتخاب شده است.');
+          await connection.query('ROLLBACK');
+          if (error.code === '23505' && error.constraint === 'users_username_key') throw new HttpError(409, 'این آیدی قبلاً انتخاب شده است.');
           throw error;
-        }
-        const created = db.prepare('SELECT * FROM users WHERE id=?').get(userId);
-        setSession(res, userId);
+        } finally { connection.release(); }
+        await setSession(res, created.id);
         return json(res, 201, { user: publicUser(created) });
       }
       if (!user) throw new HttpError(401, 'برای ادامه وارد حساب خودت شو.');
-      if (req.method === 'GET' && path === '/api/dashboard') return json(res, 200, dashboard(user));
+      if (req.method === 'GET' && path === '/api/dashboard') return json(res, 200, await dashboard(user));
       if (req.method === 'POST' && ['/api/streak/personal', '/api/streak/group'].includes(path)) {
         const body = await readJson(req);
-        return json(res, 200, saveStreakGoal(path.endsWith('/group') ? 'group' : 'personal', user, body.minutes));
+        return json(res, 200, await saveStreakGoal(path.endsWith('/group') ? 'group' : 'personal', user, body.minutes));
       }
       if (req.method === 'POST' && path === '/api/logout') {
         await readJson(req);
         const hash = token(req);
-        if (hash) db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').run(hash);
+        if (hash) await pool.query('DELETE FROM auth_sessions WHERE token_hash=$1', [hash]);
         cookie(res, '', 0);
         return json(res, 200, { ok: true });
       }
       if (req.method === 'POST' && ['/api/study/start', '/api/study/stop'].includes(path)) {
         await readJson(req);
         const time = now();
-        finishForgotten(time);
-        if (path.endsWith('/start')) db.prepare('INSERT INTO study_sessions(user_id,started_at) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM study_sessions WHERE user_id=? AND ended_at IS NULL)').run(user.id, time, user.id);
-        else db.prepare('UPDATE study_sessions SET ended_at=? WHERE user_id=? AND ended_at IS NULL').run(time, user.id);
+        await finishForgotten(time, user.group_id);
+        if (path.endsWith('/start')) await pool.query('INSERT INTO study_sessions(user_id,started_at) VALUES($1,$2) ON CONFLICT (user_id) WHERE ended_at IS NULL DO NOTHING', [user.id, time]);
+        else await pool.query('UPDATE study_sessions SET ended_at=GREATEST(started_at,LEAST($1,started_at+$2)) WHERE user_id=$3 AND ended_at IS NULL', [time, DAY, user.id]);
         return json(res, 200, { ok: true });
       }
       throw new HttpError(404, 'پیدا نشد.');
     } catch (error) {
-      if (!error.status) console.error('Request failed:', error);
+      if (!error.status) console.error('Request failed:', error.code || error.name);
       if (!res.headersSent) json(res, error.status || 500, { error: error.status ? error.message : 'مشکلی پیش آمد؛ دوباره امتحان کن.' });
       else res.end();
     }
@@ -387,26 +362,43 @@ export function createApp({ dbPath = resolve(root, 'data/focus.db'), now = Date.
   server.requestTimeout = 15_000;
   server.headersTimeout = 10_000;
   return {
-    server, db,
+    server, pool,
     close() {
-      if (closed) return Promise.resolve();
-      closed = true;
-      return new Promise((resolveClose, reject) => {
-        server.close(error => {
-          db.close();
-          if (error && error.code !== 'ERR_SERVER_NOT_RUNNING') reject(error); else resolveClose();
-        });
+      if (closing) return closing;
+      closing = new Promise((resolveClose, reject) => {
+        server.close(error => error && error.code !== 'ERR_SERVER_NOT_RUNNING' ? reject(error) : resolveClose());
         server.closeIdleConnections();
-      });
+      }).finally(async () => { if (!pool.ended) await pool.end(); });
+      return closing;
     },
   };
+}
+
+export async function startApp({ pool = createPool(), host = '0.0.0.0', port = 3000, ...options } = {}) {
+  let app;
+  try {
+    app = createApp({ pool, ...options });
+    await migrate(pool);
+    await new Promise((resolveListen, reject) => {
+      app.server.once('error', reject);
+      app.server.listen(port, host, () => {
+        app.server.removeListener('error', reject);
+        resolveListen();
+      });
+    });
+    return app;
+  } catch (error) {
+    if (app) await app.close();
+    else if (!pool.ended) await pool.end();
+    throw error;
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const port = Number(process.env.PORT || 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be between 1 and 65535');
-  const app = createApp({ dbPath: process.env.DB_PATH || resolve(root, 'data/focus.db'), timeZone: process.env.APP_TIMEZONE || 'Asia/Tehran', secureCookies: process.env.COOKIE_SECURE === 'true', trustProxy: process.env.TRUST_PROXY === 'loopback' });
-  app.server.on('error', error => { console.error(error.message); process.exitCode = 1; app.close(); });
-  app.server.listen(port, process.env.HOST || '0.0.0.0', () => console.log(`هم‌درس is ready at http://localhost:${port}`));
+  const app = await startApp({ port, host: process.env.HOST || '0.0.0.0', timeZone: process.env.APP_TIMEZONE || 'Asia/Tehran', secureCookies: process.env.COOKIE_SECURE === 'true', trustProxy: process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY === 'loopback' ? 'loopback' : false });
+  app.server.on('error', error => { console.error(error.code || error.name); process.exitCode = 1; app.close(); });
+  console.log(`هم‌درس is ready on port ${port}`);
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => { await app.close(); process.exit(0); });
 }

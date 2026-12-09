@@ -1,17 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
+import { createTestDatabase } from './helpers/postgres.mjs';
 
 async function fixture(t, options = {}) {
   const { createApp } = await import('../server.mjs');
+  let app;
+  t.after(() => app?.close());
+  const database = options.database || await createTestDatabase(t);
+  const migration = await database.runMigration();
+  assert.equal(migration.code, 0, migration.stderr);
   let time = Date.parse('2026-11-27T06:30:00Z');
-  const app = createApp({ dbPath: ':memory:', now: () => time, ...options });
+  app = createApp({ pool: database.newPool(), now: () => time, ...options });
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
-  t.after(() => app.close());
   const base = `http://127.0.0.1:${app.server.address().port}`;
   function client() {
     let cookie = '';
@@ -32,7 +34,7 @@ async function fixture(t, options = {}) {
       },
     };
   }
-  return { app, base, client, advance: ms => { time += ms; }, setTime: ms => { time = ms; } };
+  return { app, database, base, client, advance: ms => { time += ms; }, setTime: ms => { time = ms; } };
 }
 
 test('dashboard requires authentication and registration produces a private group and secure session', async t => {
@@ -51,7 +53,7 @@ test('dashboard requires authentication and registration produces a private grou
   assert.equal(board.members[0].name, 'دوست من');
   assert.equal(board.stats.totalSeconds, 0);
   assert.equal(board.daily.length, 7);
-  const stored = f.app.db.prepare('SELECT password_hash FROM users').get().password_hash;
+  const stored = (await f.app.pool.query('SELECT password_hash FROM users')).rows[0].password_hash;
   assert.notEqual(stored, 'strong-pass-42');
   assert.match(stored, /^scrypt:/);
   assert.equal(JSON.stringify(board).includes(stored), false);
@@ -90,18 +92,19 @@ test('invalid registration and invitation never leave partial accounts or groups
     const result = await c.register('student', extras);
     assert.ok([400, 404].includes(result.status), JSON.stringify(result));
   }
-  assert.equal(f.app.db.prepare('SELECT count(*) AS n FROM users').get().n, 0);
-  assert.equal(f.app.db.prepare('SELECT count(*) AS n FROM groups').get().n, 0);
+  assert.equal((await f.app.pool.query('SELECT count(*)::integer AS n FROM users')).rows[0].n, 0);
+  assert.equal((await f.app.pool.query('SELECT count(*)::integer AS n FROM groups')).rows[0].n, 0);
   await c.register('student');
   assert.equal((await f.client().register('STUDENT')).status, 409);
-  assert.equal(f.app.db.prepare('SELECT count(*) AS n FROM groups').get().n, 1);
+  assert.equal((await f.app.pool.query('SELECT count(*)::integer AS n FROM groups')).rows[0].n, 1);
 });
 
 test('start and stop are idempotent and live durations contribute once to personal and group totals', async t => {
   const f = await fixture(t);
   const c = f.client();
   await c.register('student');
-  await Promise.all([c.request('/api/study/start', {}), c.request('/api/study/start', {})]);
+  const starts = await Promise.all(Array.from({ length: 10 }, () => c.request('/api/study/start', {})));
+  assert.deepEqual(starts.map(result => result.status), Array(10).fill(200));
   f.advance(125000);
   let board = (await c.request('/api/dashboard')).data;
   assert.equal(board.members[0].studying, true);
@@ -116,7 +119,7 @@ test('start and stop are idempotent and live durations contribute once to person
   assert.equal(board.personal.sessionCount, 1);
   assert.equal(board.members[0].studying, false);
   assert.equal(board.recent[0].seconds, 125);
-  assert.equal(f.app.db.prepare('SELECT count(*) AS n FROM study_sessions').get().n, 1);
+  assert.equal((await f.app.pool.query('SELECT count(*)::integer AS n FROM study_sessions')).rows[0].n, 1);
 });
 
 test('group totals aggregate friends without exposing other groups', async t => {
@@ -223,8 +226,8 @@ test('supplied empty invitation never silently creates a group', async t => {
   for (const inviteCode of ['', '   ']) {
     assert.equal((await f.client().register('student', { inviteCode })).status, 400);
   }
-  assert.equal(f.app.db.prepare('SELECT count(*) AS n FROM users').get().n, 0);
-  assert.equal(f.app.db.prepare('SELECT count(*) AS n FROM groups').get().n, 0);
+  assert.equal((await f.app.pool.query('SELECT count(*)::integer AS n FROM users')).rows[0].n, 0);
+  assert.equal((await f.app.pool.query('SELECT count(*)::integer AS n FROM groups')).rows[0].n, 0);
 });
 
 test('trusted loopback proxy separates rate limits while untrusted headers cannot bypass them', async t => {
@@ -304,13 +307,13 @@ test('group streak needs every member and remains independent of personal target
   await owner.request('/api/streak/group', { minutes: 60 });
   await owner.request('/api/streak/personal', { minutes: 120 });
   const start = Date.parse('2026-11-27T03:30:00Z');
-  f.app.db.prepare('INSERT INTO study_sessions(user_id,started_at,ended_at) VALUES(?,?,?)').run(registered.data.user.id, start, start + 7200000);
+  await f.app.pool.query('INSERT INTO study_sessions(user_id,started_at,ended_at) VALUES($1,$2,$3)', [registered.data.user.id, start, start + 7200000]);
   let board = (await owner.request('/api/dashboard')).data;
   assert.equal(board.streaks.personal.current, 1);
   assert.equal(board.streaks.group.current, 0);
   assert.equal(board.streaks.group.completedMembers, 1);
   assert.equal(board.streaks.group.totalMembers, 2);
-  f.app.db.prepare('INSERT INTO study_sessions(user_id,started_at,ended_at) VALUES(?,?,?)').run(joined.data.user.id, start, start + 3600000);
+  await f.app.pool.query('INSERT INTO study_sessions(user_id,started_at,ended_at) VALUES($1,$2,$3)', [joined.data.user.id, start, start + 3600000]);
   board = (await owner.request('/api/dashboard')).data;
   assert.equal(board.streaks.group.current, 1);
   assert.equal(board.streaks.group.todayComplete, true);
@@ -367,10 +370,7 @@ test('streaks split active study at Tehran midnight', async t => {
 });
 
 test('database survives a server restart including active study and authentication', async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'hamdars-test-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const dbPath = join(dir, 'focus.db');
-  const first = await fixture(t, { dbPath });
+  const first = await fixture(t);
   const c = first.client();
   await c.register('student');
   await c.request('/api/streak/personal', { minutes: 1 });
@@ -380,7 +380,7 @@ test('database survives a server restart including active study and authenticati
   await c.request('/api/study/start', {});
   const cookie = c.cookie;
   await first.app.close();
-  const second = await fixture(t, { dbPath });
+  const second = await fixture(t, { database: first.database });
   second.advance(60000);
   const board = await second.client().request('/api/dashboard', undefined, { cookie });
   assert.equal(board.status, 200);
@@ -394,4 +394,37 @@ test('database survives a server restart including active study and authenticati
     assert.equal(streak.current, 1);
     assert.equal(streak.todayComplete, true);
   }
+});
+
+test('concurrent duplicate registration rolls back the losing group', async t => {
+  const f = await fixture(t);
+  const results = await Promise.all([f.client().register('racer'), f.client().register('RACER')]);
+  assert.deepEqual(results.map(result => result.status).sort(), [201, 409]);
+  const { rows: [counts] } = await f.app.pool.query(`SELECT
+    (SELECT count(*)::integer FROM users) AS users,
+    (SELECT count(*)::integer FROM groups) AS groups`);
+  assert.deepEqual(counts, { users: 1, groups: 1 });
+});
+
+test('health check reports PostgreSQL readiness', async t => {
+  const f = await fixture(t);
+  const result = await f.client().request('/api/health');
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.data, { ok: true });
+});
+
+test('health check returns 503 after PostgreSQL becomes unavailable', async t => {
+  const f = await fixture(t);
+  await f.app.pool.end();
+  const result = await f.client().request('/api/health');
+  assert.equal(result.status, 503);
+  assert.deepEqual(result.data, { ok: false });
+});
+
+test('database migration failure prevents listening', async t => {
+  const { startApp } = await import('../server.mjs');
+  const database = await createTestDatabase(t);
+  // A table incompatible with the migration makes actual DDL fail.
+  await database.pool.query('CREATE TABLE groups (wrong_column text)');
+  await assert.rejects(startApp({ pool: database.newPool(), host: '127.0.0.1', port: 0 }), /groups/);
 });
