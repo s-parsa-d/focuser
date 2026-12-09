@@ -68,6 +68,14 @@ function renderFloatingClock(clock) {
   button.disabled = clockStudyDisabled();
   doc.getElementById('floatingConnection').textContent = !state.user ? 'برای شروع، به برنامه برگرد و وارد شو.' : !state.connected ? 'اتصال قطع است؛ زمان مطالعه حفظ می‌شود.' : 'با تمرکز ادامه بده.';
 }
+function toggleFloatingClock() {
+  if (clockState.floatingOpening) return;
+  if (clockState.floatingWindow && !clockState.floatingWindow.closed) {
+    clockState.floatingWindow.close();
+    return;
+  }
+  return openFloatingClock();
+}
 async function openFloatingClock() {
   if (clockState.floatingWindow && !clockState.floatingWindow.closed) { clockState.floatingWindow.focus(); return; }
   if (clockState.floatingOpening) return;
@@ -101,7 +109,7 @@ async function openFloatingClock() {
       floating.clearInterval(poll);
       if (clockState.floatingWindow === floating) {
         clockState.floatingWindow = null;
-        $('clockFloatingLabel').textContent = 'پنجرهٔ شناور';
+        $('clockFloatingButton').setAttribute('aria-pressed', 'false');
       }
     }, { once: true });
     doc.getElementById('floatingStudyButton').addEventListener('click', async () => {
@@ -111,11 +119,12 @@ async function openFloatingClock() {
       if (!floating.closed && !$('errorBanner').hidden) { error.textContent = $('errorMessage').textContent; error.hidden = false; }
     });
     doc.getElementById('floatingReturnButton').addEventListener('click', () => { window.focus(); floating.close(); });
-    $('clockFloatingLabel').textContent = 'نمایش پنجرهٔ شناور';
+    $('clockFloatingButton').setAttribute('aria-pressed', 'true');
     renderClock();
   } catch {
     floating?.close();
     clockState.floatingWindow = null;
+    $('clockFloatingButton').setAttribute('aria-pressed', 'false');
     $('clockError').textContent = 'پنجرهٔ شناور باز نشد. اجازهٔ تصویر‌در‌تصویر مرورگر را بررسی کن و دوباره دکمه را بزن.';
     $('clockError').hidden = false;
   } finally { clockState.floatingOpening = false; $('clockFloatingButton').disabled = false; }
@@ -773,7 +782,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderView();
   window.addEventListener('hashchange', renderView);
   $('timerStudyButton').addEventListener('click', toggleStudy);
-  $('clockFloatingButton').addEventListener('click', openFloatingClock);
+  $('clockFloatingButton').addEventListener('click', toggleFloatingClock);
   $('clockFullscreenButton').addEventListener('click', enterClockFullscreen);
   document.addEventListener('fullscreenchange', handleClockFullscreenChange);
   document.addEventListener('keydown', handleClockKeydown);
