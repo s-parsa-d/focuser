@@ -421,6 +421,14 @@ test('health check returns 503 after PostgreSQL becomes unavailable', async t =>
   assert.deepEqual(result.data, { ok: false });
 });
 
+test('malformed percent-encoded paths return 400 instead of 500', async t => {
+  const f = await fixture(t);
+  const response = await fetch(`${f.base}/%E0%A4%A`);
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(typeof body.error, 'string');
+});
+
 test('database migration failure prevents listening', async t => {
   const { startApp } = await import('../server.mjs');
   const database = await createTestDatabase(t);
