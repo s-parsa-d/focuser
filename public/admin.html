@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" id="themeColor" content="#11213b">
+  <meta name="robots" content="noindex, nofollow">
+  <title>پنل ادمین — هم‌درس</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%233c64f5'/%3E%3Cpath d='M10 12v15h7V12m6 0v15h7V12M17 20h6' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-logo" viewBox="0 0 32 32"><path d="M5 6v20h8V6M19 6v20h8V6M13 17h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4m-4 5a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m6-13 5 5-5 5m-7-5h12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2m-3 3 2 2m-4.5-.5 2 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-signout-all" viewBox="0 0 24 24"><path d="M14 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9m3-11 4 3-4 3m-7-3h11"/></symbol>
+  </defs></svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <a href="/admin" class="brand" aria-label="پنل ادمین هم‌درس">
+          <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+          <span>هم‌درس</span>
+        </a>
+        <span class="admin-pill"><svg class="icon"><use href="#i-shield"/></svg> پنل ادمین</span>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="ghost-header-btn" title="بازگشت به برنامه اصلی">
+          <svg class="icon"><use href="#i-home"/></svg>
+          <span>سایت اصلی</span>
+        </a>
+        <div class="theme-switcher" role="group" aria-label="تم برنامه">
+          <button type="button" class="theme-choice theme-blue" data-theme-choice="blue" aria-label="تم آبی" title="آبی" aria-pressed="true"><span></span></button>
+          <button type="button" class="theme-choice theme-purple" data-theme-choice="purple" aria-label="تم بنفش" title="بنفش" aria-pressed="false"><span></span></button>
+          <button type="button" class="theme-choice theme-red" data-theme-choice="red" aria-label="تم قرمز" title="قرمز" aria-pressed="false"><span></span></button>
+          <button type="button" class="theme-choice theme-dark" data-theme-choice="dark" aria-label="تم دارک" title="دارک" aria-pressed="false"><svg class="icon"><use href="#i-moon"/></svg></button>
+        </div>
+        <button type="button" class="ghost-header-btn" id="logoutButton" hidden title="خروج از پنل ادمین">
+          <svg class="icon"><use href="#i-logout"/></svg>
+          <span id="adminUsernameLabel">خروج</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="loginView" class="login-wrap" hidden>
+      <div class="login-card">
+        <div class="login-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+        <h1>ورود به پنل ادمین</h1>
+        <p class="login-sub">اطلاعات ورود از متغیرهای محیطی سرور (<code>.env</code>) خوانده می‌شود.</p>
+        <div id="notConfiguredBanner" class="alert-banner warn" hidden>
+          <svg class="icon"><use href="#i-info"/></svg>
+          <span>ورود ادمین غیرفعال است. مقدارهای <code>ADMIN_USERNAME</code> و <code>ADMIN_PASSWORD</code> را در <code>.env</code> تنظیم کن و سرور را ری‌استارت کن.</span>
+        </div>
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="field">
+            <label for="adminUser">نام کاربری</label>
+            <input id="adminUser" name="username" type="text" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="admin">
+          </div>
+          <div class="field">
+            <label for="adminPass">رمز عبور</label>
+            <div class="password-wrap">
+              <input id="adminPass" name="password" type="password" dir="ltr" autocomplete="current-password" required placeholder="••••••••">
+              <button type="button" class="icon-btn password-toggle" id="passwordToggle" aria-label="نمایش رمز عبور" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <p id="loginError" class="form-error" role="alert" hidden></p>
+          <button type="submit" id="loginSubmit" class="primary-btn">ورود به پنل</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="panelView" class="panel-wrap" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>مدیریت هم‌درس</h1>
+          <p class="muted" id="lastUpdated">در حال دریافت اطلاعات…</p>
+        </div>
+        <div class="panel-controls">
+          <button type="button" class="secondary-btn" id="refreshButton">
+            <svg class="icon"><use href="#i-refresh"/></svg>
+            <span>بروزرسانی</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="بخش‌های پنل ادمین">
+        <button type="button" role="tab" data-tab="overview" aria-selected="true"><svg class="icon"><use href="#i-grid"/></svg> پیشخوان</button>
+        <button type="button" role="tab" data-tab="users" aria-selected="false"><svg class="icon"><use href="#i-users"/></svg> کاربران <span class="tab-count" id="usersTabCount">—</span></button>
+        <button type="button" role="tab" data-tab="groups" aria-selected="false"><svg class="icon"><use href="#i-layers"/></svg> گروه‌ها <span class="tab-count" id="groupsTabCount">—</span></button>
+        <button type="button" role="tab" data-tab="sessions" aria-selected="false"><svg class="icon"><use href="#i-clock"/></svg> جلسات مطالعه <span class="tab-count" id="activeTabCount">—</span></button>
+      </nav>
+
+      <div id="globalError" class="alert-banner error" role="alert" hidden>
+        <svg class="icon"><use href="#i-info"/></svg>
+        <span id="globalErrorText"></span>
+      </div>
+
+      <section id="tab-overview" class="tab-panel">
+        <div class="kpi-grid">
+          <article class="kpi-card"><span class="kpi-label">کل کاربران</span><strong id="kpiUsers">—</strong><span class="kpi-sub">حساب ثبت‌شده</span></article>
+          <article class="kpi-card"><span class="kpi-label">کل گروه‌ها</span><strong id="kpiGroups">—</strong><span class="kpi-sub">گروه خصوصی</span></article>
+          <article class="kpi-card accent"><span class="kpi-label">در حال مطالعه</span><strong id="kpiActive">—</strong><span class="kpi-sub"><span class="dot live"></span> همین الان</span></article>
+          <article class="kpi-card"><span class="kpi-label">نشست‌های ورود فعال</span><strong id="kpiAuthSessions">—</strong><span class="kpi-sub">دستگاه‌های واردشده</span></article>
+          <article class="kpi-card"><span class="kpi-label">مطالعه امروز</span><strong id="kpiToday">—</strong><span class="kpi-sub">مجموع کل کاربران</span></article>
+          <article class="kpi-card"><span class="kpi-label">مطالعه این هفته</span><strong id="kpiWeek">—</strong><span class="kpi-sub">از شنبه تا الان</span></article>
+          <article class="kpi-card"><span class="kpi-label">کل زمان مطالعه</span><strong id="kpiTotal">—</strong><span class="kpi-sub">تمام تاریخ</span></article>
+          <article class="kpi-card"><span class="kpi-label">کل نوبت‌های مطالعه</span><strong id="kpiSessions">—</strong><span class="kpi-sub">ثبت‌شده در دیتابیس</span></article>
+        </div>
+
+        <div class="overview-bottom">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>روند مطالعه ۷ روز گذشته</h2>
+                <p class="muted">مجموع دقایق ثبت‌شده همه کاربران</p>
+              </div>
+              <span class="chip" id="chartTimeZone">Asia/Tehran</span>
+            </div>
+            <div class="chart" id="adminChartBars" role="img" aria-label="نمودار مطالعه ۷ روز گذشته"></div>
+          </article>
+
+          <article class="card server-card">
+            <div class="card-head">
+              <h2>وضعیت سرور</h2>
+              <svg class="icon muted-icon"><use href="#i-server"/></svg>
+            </div>
+            <dl class="server-meta">
+              <div><dt>نام کاربری ادمین</dt><dd dir="ltr" id="metaAdminUser">—</dd></div>
+              <div><dt>نسخه Node.js</dt><dd dir="ltr" id="metaNode">—</dd></div>
+              <div><dt>زمان روشن بودن</dt><dd id="metaUptime">—</dd></div>
+              <div><dt>منطقه زمانی</dt><dd dir="ltr" id="metaTz">—</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-users" class="tab-panel" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="userSearch" type="search" placeholder="جستجو بر اساس نام، آیدی یا گروه…">
+            </div>
+            <span class="muted small" id="usersResultInfo"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کاربر</th>
+                  <th>گروه</th>
+                  <th>وضعیت</th>
+                  <th>امروز</th>
+                  <th>کل</th>
+                  <th>نوبت‌ها</th>
+                  <th>نشست فعال</th>
+                  <th>تاریخ عضویت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-groups" class="tab-panel" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="groupSearch" type="search" placeholder="جستجو بر اساس نام گروه، کد دعوت یا سرگروه…">
+            </div>
+            <span class="muted small" id="groupsResultInfo"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>گروه</th>
+                  <th>کد دعوت</th>
+                  <th>سرگروه</th>
+                  <th>اعضا</th>
+                  <th>فعال</th>
+                  <th>مطالعه امروز</th>
+                  <th>کل مطالعه</th>
+                  <th>تاریخ ساخت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="groupsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-sessions" class="tab-panel" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <label class="toggle-check"><input type="checkbox" id="activeOnlyFilter"> فقط جلسات در حال مطالعه</label>
+            <select id="sessionsLimit" aria-label="تعداد جلسات">
+              <option value="50">۵۰ جلسه اخیر</option>
+              <option value="100">۱۰۰ جلسه اخیر</option>
+              <option value="200">۲۰۰ جلسه اخیر</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>کاربر</th>
+                  <th>گروه</th>
+                  <th>شروع</th>
+                  <th>مدت</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="passwordDialog" class="modal" aria-labelledby="passwordDialogTitle">
+    <form id="passwordForm" method="dialog">
+      <div class="modal-head">
+        <h2 id="passwordDialogTitle">تغییر رمز عبور کاربر</h2>
+        <button type="button" class="icon-btn" data-close-dialog="passwordDialog" aria-label="بستن"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="muted small" id="passwordDialogTarget"></p>
+      <div class="field">
+        <label for="newUserPassword">رمز عبور جدید (حداقل ۸ کاراکتر)</label>
+        <input id="newUserPassword" type="password" dir="ltr" minlength="8" maxlength="128" required autocomplete="new-password">
+      </div>
+      <p class="muted small">پس از تغییر رمز، تمام نشست‌های فعال این کاربر بسته می‌شود.</p>
+      <p id="passwordError" class="form-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" data-close-dialog="passwordDialog">انصراف</button>
+        <button type="submit" class="primary-btn" id="passwordSubmit">ذخیره رمز جدید</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="modal" aria-labelledby="confirmTitle">
+    <div class="modal-head">
+      <h2 id="confirmTitle">تأیید عملیات</h2>
+      <button type="button" class="icon-btn" data-close-dialog="confirmDialog" aria-label="بستن"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="confirmMessage" class="confirm-text"></p>
+    <div class="modal-actions">
+      <button type="button" class="secondary-btn" data-close-dialog="confirmDialog">انصراف</button>
+      <button type="button" class="danger-btn" id="confirmProceed">تأیید</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden><svg class="icon"><use href="#i-check"/></svg><span id="toastText"></span></div>
+</body>
+</html>

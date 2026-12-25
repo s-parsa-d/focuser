@@ -39,8 +39,8 @@ test('migrations are repeatable and serialize concurrent runners', async t => {
   const database = await createTestDatabase(t);
   const results = await Promise.all([database.runMigration(), database.runMigration()]);
   assert.deepEqual(results.map(result => result.code), [0, 0], results.map(result => result.stderr).join('\n'));
-  const { rows: [row] } = await database.pool.query('SELECT count(*)::integer AS count FROM schema_migrations');
-  assert.equal(row.count, 1);
+  const { rows } = await database.pool.query('SELECT name FROM schema_migrations ORDER BY name');
+  assert.deepEqual(rows.map(row => row.name), ['001_initial.sql', '002_admin_sessions.sql']);
 });
 
 test('usernames and invite codes are unique', async t => {
