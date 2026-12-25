@@ -36,6 +36,8 @@ services:
       APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Tehran}
       COOKIE_SECURE: "true"
       TRUST_PROXY: "true"
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
