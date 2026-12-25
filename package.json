@@ -14,7 +14,7 @@
     "test:unit": "node --test test/clock.test.mjs",
     "test:docker": "docker compose -f compose.test.yaml up --build --abort-on-container-exit --exit-code-from tests",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
-    "check": "node --check server.mjs && node --check lib/database.mjs && node --check scripts/migrate.mjs && node --check public/app.js"
+    "check": "node --check server.mjs && node --check lib/database.mjs && node --check scripts/migrate.mjs && node --check public/app.js && node --check public/admin.js"
   },
   "dependencies": {
     "pg": "^8.23.1"
