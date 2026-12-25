@@ -24,6 +24,7 @@ function frontend({ saved = null, storageBlocked = false, fullscreenDenied = fal
     });
     return nodes.get(id);
   } };
+  document.getElementById('clockFloatingButton').setAttribute('aria-pressed', 'false');
   const screen = document.getElementById('clockScreen');
   if (fullscreenSupported) screen.requestFullscreen = async () => {
     if (fullscreenDenied) throw new Error('Denied');
@@ -335,6 +336,7 @@ test('floating timer reports unsupported and denied requests without leaving con
     assert.equal(page.node('clockError').hidden, false);
     assert.ok(page.node('clockError').textContent.length > 0);
     assert.equal(page.node('clockFloatingButton').disabled, false);
+    assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'false');
   }
 });
 
@@ -342,6 +344,7 @@ test('floating timer follows study timestamps and settings and survives a hidden
   const page = frontend({ pipSupported: true });
   page.run('loadClockSettings(); state.user = { id: 7 }; state.loading = false; state.connected = true; state.dashboard = { members: [{ id: 7, studying: true, startedAt: 100000 }] }; state.serverNow = 5515000; state.syncedAt = 1000;');
   await page.run('openFloatingClock()');
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'true');
   assert.equal(page.pipNode('floatingClock').textContent, '۰۱:۳۰:۱۵');
   assert.equal(page.pipNode('floatingStudyButton').textContent, 'پایان مطالعه');
   page.document.hidden = true;
@@ -370,8 +373,40 @@ test('closing floating timer cleans up without stopping study and opening twice 
   assert.equal(page.pipWindow.intervals.size, 0);
   assert.equal(page.run('currentMember().studying'), true);
   assert.equal(page.run('clockState.floatingWindow'), null);
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'false');
   await page.run('openFloatingClock()');
   assert.equal(page.pipWindow.closed, false);
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'true');
+});
+
+test('always-on-top toggle closes and reopens the floating timer without stopping study', async () => {
+  const page = studyPage({ pipSupported: true });
+  page.run('state.dashboard.members[0].studying = true');
+  await page.run('toggleFloatingClock()');
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'true');
+  await page.run('toggleFloatingClock()');
+  assert.equal(page.pipWindow.closed, true);
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'false');
+  assert.equal(page.pipWindow.intervals.size, 0);
+  assert.equal(page.run('currentMember().studying'), true);
+  assert.equal(page.run('requests.length'), 0);
+  await page.run('toggleFloatingClock()');
+  assert.equal(page.pipWindow.closed, false);
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'true');
+});
+
+test('always-on-top stays off and disabled until a pending window request succeeds', async () => {
+  const page = frontend({ pipSupported: true });
+  let resolve;
+  page.window.documentPictureInPicture.requestWindow = () => new Promise(done => { resolve = done; });
+  const opening = page.run('openFloatingClock()');
+  assert.equal(page.node('clockFloatingButton').disabled, true);
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'false');
+  await page.run('openFloatingClock()');
+  resolve(page.pipWindow);
+  await opening;
+  assert.equal(page.node('clockFloatingButton').disabled, false);
+  assert.equal(page.node('clockFloatingButton')['aria-pressed'], 'true');
 });
 
 test('clock preferences restore valid choices and reject corrupt stored settings', () => {

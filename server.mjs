@@ -134,6 +134,7 @@ export function createApp({ pool = createPool(), now = Date.now, timeZone = 'Asi
       const forwarded = req.headers['x-forwarded-for']?.split(',').at(-1)?.trim();
       if (forwarded && isIP(forwarded)) key = forwarded;
     }
+    if (!limits.has(key) && limits.size >= 10_000) limits.delete(limits.keys().next().value);
     const record = limits.get(key) || { count: 0, reset: time + 15 * 60_000 };
     record.count++;
     limits.set(key, record);
@@ -267,7 +268,10 @@ export function createApp({ pool = createPool(), now = Date.now, timeZone = 'Asi
       const path = url.pathname;
       if (!path.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(405, 'این روش پشتیبانی نمی‌شود.');
-        const file = resolve(publicRoot, `.${decodeURIComponent(path === '/' ? '/index.html' : path)}`);
+        let decodedPath;
+        try { decodedPath = decodeURIComponent(path === '/' ? '/index.html' : path); }
+        catch { throw new HttpError(400, 'مسیر درخواست معتبر نیست.'); }
+        const file = resolve(publicRoot, `.${decodedPath}`);
         if (!file.startsWith(publicRoot + sep)) throw new HttpError(404, 'پیدا نشد.');
         let stat;
         try { stat = statSync(file); } catch { throw new HttpError(404, 'پیدا نشد.'); }
